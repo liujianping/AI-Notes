@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 开发学习笔记</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2128;
+    --border: #2a2d35;
+    --accent: #7ee8a2;
+    --accent2: #5bc8fa;
+    --accent3: #f5a623;
+    --accent4: #c084fc;
+    --text: #e8eaf0;
+    --text-muted: #7a7f8e;
+    --text-dim: #4a4f5e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 300;
+    line-height: 1.8;
+    font-size: 15px;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 72px 0 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 50% 70% at 20% 50%, #7ee8a208, transparent),
+      radial-gradient(ellipse 50% 70% at 80% 50%, #5bc8fa08, transparent),
+      radial-gradient(ellipse 60% 40% at 50% -5%, #7ee8a20e, transparent);
+    pointer-events: none;
+  }
+  /* subtle grid lines */
+  header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  .header-inner { position: relative; z-index: 1; }
+
+  .site-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid #7ee8a240;
+    border-radius: 3px;
+    padding: 3px 12px;
+    letter-spacing: 2px;
+    margin-bottom: 28px;
+  }
+  .site-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  h1 .hl { color: var(--accent); }
+
+  .header-desc {
+    color: var(--text-muted);
+    font-size: 15px;
+    max-width: 500px;
+    margin: 0 auto 36px;
+  }
+
+  .header-stats {
+    display: inline-flex;
+    gap: 32px;
+    padding: 14px 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* ── Nav ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #0e0f11ee;
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+  }
+  nav .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .nav-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 4px 12px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  nav a:hover { color: var(--accent); border-color: #7ee8a240; }
+
+  /* ── Layout ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 32px; }
+  main { padding: 56px 0 80px; }
+
+  /* ── Section header ── */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .section-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* ── Featured card ── */
+  .featured {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 56px;
+  }
+  .card-featured {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s, transform 0.2s;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-featured::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .card-featured.green::before { background: var(--accent); }
+  .card-featured.blue::before  { background: var(--accent2); }
+  .card-featured.orange::before { background: var(--accent3); }
+  .card-featured.purple::before { background: var(--accent4); }
+
+  .card-featured:hover { border-color: #ffffff20; transform: translateY(-2px); }
+  .card-featured:hover::before { opacity: 1; }
+
+  .card-series {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+  }
+  .card-featured.green .card-series { color: var(--accent); }
+  .card-featured.blue  .card-series { color: var(--accent2); }
+  .card-featured.orange .card-series { color: var(--accent3); }
+  .card-featured.purple .card-series { color: var(--accent4); }
+
+  .card-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    flex: 1;
+    margin-bottom: 20px;
+  }
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .tag.green  { border-color: #7ee8a230; color: var(--accent); background: #7ee8a20a; }
+  .tag.blue   { border-color: #5bc8fa30; color: var(--accent2); background: #5bc8fa0a; }
+  .tag.orange { border-color: #f5a62330; color: var(--accent3); background: #f5a6230a; }
+  .tag.purple { border-color: #c084fc30; color: var(--accent4); background: #c084fc0a; }
+
+  /* ── Notes list ── */
+  .notes-section { margin-bottom: 56px; }
+
+  .note-list { display: flex; flex-direction: column; gap: 2px; }
+  .note-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s, background 0.15s;
+    margin-bottom: 6px;
+  }
+  .note-item:hover { border-color: #ffffff22; background: var(--surface2); }
+  .note-item:last-child { margin-bottom: 0; }
+
+  .note-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    width: 28px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .note-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .note-dot.green  { background: var(--accent); }
+  .note-dot.blue   { background: var(--accent2); }
+  .note-dot.orange { background: var(--accent3); }
+  .note-dot.purple { background: var(--accent4); }
+  .note-dot.dim    { background: var(--border); }
+
+  .note-body { flex: 1; min-width: 0; }
+  .note-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .note-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .note-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .note-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .note-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 3px;
+  }
+  .status-done { background: #7ee8a215; color: var(--accent); }
+  .status-wip  { background: #f5a62315; color: var(--accent3); }
+  .status-plan { background: var(--surface2); color: var(--text-dim); }
+
+  /* ── Topic grid ── */
+  .topic-section { margin-bottom: 56px; }
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .topic-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 16px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+  .topic-card:hover { border-color: #ffffff22; }
+  .topic-icon {
+    font-size: 20px;
+    margin-bottom: 10px;
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-dim);
+  }
+  .topic-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .topic-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* ── Timeline ── */
+  .timeline-section { margin-bottom: 56px; }
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 6px; top: 8px; bottom: 8px;
+    width: 1px;
+    background: var(--border);
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .tl-dot {
+    position: absolute;
+    left: -21px;
+    top: 8px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .tl-dot.active { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px #7ee8a220; }
+  .tl-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    width: 70px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  .tl-content { flex: 1; }
+  .tl-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .tl-title:hover { color: var(--accent); }
+  .tl-desc { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+  /* ── Placeholder card ── */
+  .card-placeholder {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 180px;
+    cursor: default;
+  }
+  .placeholder-icon {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+  .placeholder-text { font-size: 13px; color: var(--text-dim); }
+  .placeholder-sub { font-size: 12px; color: var(--text-dim); opacity: 0.6; margin-top: 4px; }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 36px 0;
+    text-align: center;
+  }
+  footer p { font-size: 13px; color: var(--text-dim); }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 30px; }
+    .featured { grid-template-columns: 1fr; }
+    .topic-grid { grid-template-columns: repeat(2, 1fr); }
+    .header-stats { gap: 20px; padding: 12px 20px; }
+    .note-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="container header-inner">
+    <div class="site-badge">AI DEV NOTES</div>
+    <h1>个人 <span class="hl">AI 开发</span><br>学习笔记</h1>
+    <p class="header-desc">记录从 Ollama 本地部署到 Agent 开发的完整学习过程，持续更新中</p>
+    <div class="header-stats">
+      <div class="stat">
+        <span class="stat-num" id="total-notes">1</span>
+        <div class="stat-label">篇笔记</div>
+      </div>
+      <div class="stat">
+        <span class="stat-num">4</span>
+        <div class="stat-label">个专题</div>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="wip-count">3</span>
+        <div class="stat-label">进行中</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Nav -->
+<nav>
+  <div class="container">
+    <a class="nav-logo" href="index.html">~/ai-notes</a>
+    <div class="nav-links">
+      <a href="#featured">精选</a>
+      <a href="#all-notes">全部笔记</a>
+      <a href="#topics">专题</a>
+      <a href="#timeline">时间线</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="container">
+
+    <!-- Featured -->
+    <section id="featured">
+      <div class="section-header">
+        <span class="section-title">精选笔记</span>
+        <span class="section-meta">FEATURED</span>
+      </div>
+      <div class="featured">
+
+        <!-- 已发布：Ollama 指南 -->
+        <a class="card-featured green" href="ollama-ai-dev-guide.html">
+          <div class="card-series">SERIES 01 · OLLAMA</div>
+          <div class="card-title">基于 Ollama 的 AI 开发入门指南</div>
+          <div class="card-desc">从安装配置到 RAG 应用与 Agent 开发，覆盖本地模型开发的完整工作流。包含 Python 代码示例与推荐学习路径。</div>
+          <div class="card-footer">
+            <span class="card-date">2025-05-13</span>
+            <div class="card-tags">
+              <span class="tag green">Ollama</span>
+              <span class="tag green">Python</span>
+              <span class="tag green">RAG</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- 占位：即将发布 -->
+        <div class="card-placeholder">
+          <div class="placeholder-icon">+</div>
+          <div class="placeholder-text">下一篇笔记</div>
+          <div class="placeholder-sub">添加新的学习笔记后这里会自动填充</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- All Notes -->
+    <section id="all-notes" class="notes-section">
+      <div class="section-header">
+        <span class="section-title">全部笔记</span>
+        <span class="section-meta">ALL NOTES</span>
+      </div>
+      <div class="note-list">
+
+        <a class="note-item" href="ollama-ai-dev-guide.html">
+          <span class="note-num">001</span>
+          <span class="note-dot green"></span>
+          <div class="note-body">
+            <div class="note-title">基于 Ollama 的 AI 开发入门指南</div>
+            <div class="note-sub">安装 · API 调用 · Python 开发 · RAG · Agent</div>
+          </div>
+          <div class="note-meta">
+            <span class="note-date">2025-05-13</span>
+            <span class="note-status status-done">已发布</span>
+          </div>
+        </a>
+
+        <div class="note-item" style="opacity:0.5;cursor:default">
+          <span class="note-num">002</span>
+          <span class="note-dot orange"></span>
+          <div class="note-body">
+            <div class="note-title">LangChain 核心概念与链式调用</div>
+            <div class="note-sub">Chain · Memory · OutputParser · LCEL</div>
+          </div>
+          <div class="note-meta">
+            <span class="note-date">计划中</span>
+            <span class="note-status status-plan">未发布</span>
+          </div>
+        </div>
+
+        <div class="note-item" style="opacity:0.5;cursor:default">
+          <span class="note-num">003</span>
+          <span class="note-dot orange"></span>
+          <div class="note-body">
+            <div class="note-title">向量数据库与 RAG 系统深度实践</div>
+            <div class="note-sub">ChromaDB · Embedding · 检索优化 · 重排序</div>
+          </div>
+          <div class="note-meta">
+            <span class="note-date">计划中</span>
+            <span class="note-status status-plan">未发布</span>
+          </div>
+        </div>
+
+        <div class="note-item" style="opacity:0.5;cursor:default">
+          <span class="note-num">004</span>
+          <span class="note-dot dim"></span>
+          <div class="note-body">
+            <div class="note-title">Function Calling 与 Agent 开发模式</div>
+            <div class="note-sub">Tool Use · ReAct · LangGraph · 多步骤任务</div>
+          </div>
+          <div class="note-meta">
+            <span class="note-date">计划中</span>
+            <span class="note-status status-plan">未发布</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Topics -->
+    <section id="topics" class="topic-section">
+      <div class="section-header">
+        <span class="section-title">学习专题</span>
+        <span class="section-meta">TOPICS</span>
+      </div>
+      <div class="topic-grid">
+
+        <div class="topic-card">
+          <span class="topic-icon">#01</span>
+          <div class="topic-name">本地模型部署</div>
+          <div class="topic-count">1 篇 · Ollama / llama.cpp</div>
+        </div>
+
+        <div class="topic-card">
+          <span class="topic-icon">#02</span>
+          <div class="topic-name">LangChain 开发</div>
+          <div class="topic-count">0 篇 · 计划中</div>
+        </div>
+
+        <div class="topic-card">
+          <span class="topic-icon">#03</span>
+          <div class="topic-name">RAG 与向量检索</div>
+          <div class="topic-count">0 篇 · 计划中</div>
+        </div>
+
+        <div class="topic-card">
+          <span class="topic-icon">#04</span>
+          <div class="topic-name">Agent 系统设计</div>
+          <div class="topic-count">0 篇 · 计划中</div>
+        </div>
+
+        <div class="topic-card">
+          <span class="topic-icon">#05</span>
+          <div class="topic-name">模型微调</div>
+          <div class="topic-count">0 篇 · 计划中</div>
+        </div>
+
+        <div class="topic-card">
+          <span class="topic-icon">#06</span>
+          <div class="topic-name">Prompt 工程</div>
+          <div class="topic-count">0 篇 · 计划中</div>
+        </div>
+
+        <div class="topic-card">
+          <span class="topic-icon">#07</span>
+          <div class="topic-name">多模态应用</div>
+          <div class="topic-count">0 篇 · 计划中</div>
+        </div>
+
+        <div class="topic-card">
+          <span class="topic-icon">#08</span>
+          <div class="topic-name">生产部署</div>
+          <div class="topic-count">0 篇 · 计划中</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Timeline -->
+    <section id="timeline" class="timeline-section">
+      <div class="section-header">
+        <span class="section-title">更新时间线</span>
+        <span class="section-meta">TIMELINE</span>
+      </div>
+      <div class="timeline">
+
+        <div class="tl-item">
+          <div class="tl-dot active"></div>
+          <div class="tl-date">2025-05-13</div>
+          <div class="tl-content">
+            <a class="tl-title" href="ollama-ai-dev-guide.html">发布：基于 Ollama 的 AI 开发入门指南</a>
+            <div class="tl-desc">站点初始化，发布第一篇笔记，覆盖 Ollama 完整开发工作流</div>
+          </div>
+        </div>
+
+        <div class="tl-item" style="opacity:0.4">
+          <div class="tl-dot"></div>
+          <div class="tl-date">待更新</div>
+          <div class="tl-content">
+            <span class="tl-title" style="color:var(--text-muted)">LangChain 核心概念笔记</span>
+            <div class="tl-desc">链式调用、Memory 管理与输出解析</div>
+          </div>
+        </div>
+
+        <div class="tl-item" style="opacity:0.4">
+          <div class="tl-dot"></div>
+          <div class="tl-date">待更新</div>
+          <div class="tl-content">
+            <span class="tl-title" style="color:var(--text-muted)">RAG 深度实践笔记</span>
+            <div class="tl-desc">向量数据库选型、检索策略与评估</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <p>个人学习记录 · 持续更新 · 基于 <a href="ollama-ai-dev-guide.html">Ollama</a> 本地环境</p>
+    <p style="margin-top:6px;font-size:11px">新增笔记：将 HTML 文件放在同目录，在 <code style="font-family:'JetBrains Mono',monospace;color:var(--accent)">index.html</code> 中添加对应条目即可</p>
+  </div>
+</footer>
+
+</body>
+</html>
